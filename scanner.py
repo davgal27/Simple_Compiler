@@ -3,8 +3,7 @@
 # This file is also important for detecting whitespace, block comments, and skipping them 
 
 # mental plan of work:
-# Define Types of tokens
-# Define regular expressions for each token type
+
 # at start position of expression, try match a token
 	# If token number: Match digits, optional decimal / exponennt 
 	# If token function: match letters eg add sub
@@ -12,35 +11,41 @@
 	# If there is a whitespace or block comment, skip them
 # If token => append to token list and move position to next token; repeat until end of input 
 
-import re 
+# Defining a token 
+# Each token should have type and value 
+def tokenize(input):
+	pos = 0	# initialize position at start 
+	tokens = [] # list for tokens 
+	length = len(input_string)  
 
-# DEFINING TYPES OF TOKENS
+	while pos < length: # while the input is not fuly read
+		char = input_string[pos] # character at current posiition
 
-NUMBER = "NUMBER" 
-FUNCTION = "FUNCTION" # add sub mul div mod pow tern
-LBRACK = "LBRACK" # left bracket (
-RBRACK = "RBRACK" # right bracket )
-COMMA = "COMMA"
-EOE = "EOE" # end of expression
-COMMENT = "COMMENT"
-
-
-# DEFINING REGULAR EXPRESSIONS
-
-token_regex = {
-	# optional sign, 
-	'NUMBER': r"""
-		[+-]?			         # sign
-		(?:\d+(\.\d*)? | \.\d+)  # one ore more digits with optional (?) decimal or any numbers less than 1, so starting with a decimal point eg .99
-		(?:[eE][+-]?\d+)?'		 # optional exponent (upper or lowercase) with a number preceded by a sign
-	,
-
-	'FUNCTION': r'\b(?: add|sub|mul|div|mod|pow|tern)\b', # \b ensures matching of whole words
-	'LBRACK': r'\(',
-	'RBRACK': r'\)',
-	'COMMA': r',',
-	'SKIP': r' +', # ignores one or more spaces in a row 
-	'COMMENT': r'/\*.*\*/' # ignores comment of form /*block comment*/
-]
+		# skip whitespace -----------------------
+		if char.isspace():
+			pos += 1 # move to next character
+			continue 
 
 
+		# skip block comments /*comment*/ ------------------------------------
+		if char == '/' and pos + 1 < length and input_string[pos + 1] == '*':
+			pos += 2 # skip 2 characters (/*)
+
+			while pos < length - 1 and not (input_string[pos] == '*' and input_string[pos + 1] == '/'):
+				# continue until finding the closing */ 
+				pos += 1
+
+			if pos >= length -1: # if end reached without finding */
+				raise SyntaxError("Unterminated comment")
+
+			pos += 2 # else, skip the 2 characters */
+			continue
+
+
+		# Numbers (sign, decimals, exponents)
+		if char in '+-' or c.isdigit() or c == '.':
+			start = pos # beginning of number token 
+
+			# optional sign
+			if input_string[pos] in '+-':
+				pos += 1
