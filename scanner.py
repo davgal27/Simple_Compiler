@@ -24,7 +24,7 @@ def tokenize(input):
 		# skip whitespace -----------------------
 		if char.isspace():
 			pos += 1 # move to next character
-			continue 
+			continue # next iteration
 
 
 		# skip block comments /*comment*/ ------------------------------------
@@ -39,7 +39,7 @@ def tokenize(input):
 				raise SyntaxError("Unterminated comment")
 
 			pos += 2 # else, skip the 2 characters */
-			continue
+			continue # next iteration
 
 
 		# Numbers (sign, decimals, exponents)-------------------------------------
@@ -77,7 +77,21 @@ def tokenize(input):
 			tokens.append(('NUMBER', input_string[start:pos])) # slice up until this point
 			continue # next iteration 
 
-		# functions 
+		# functions # read characters and check if they match the predifned ones, if match, add to list 
+		# define functions possible
 		FUNCTIONS = ['add', 'sub', 'mul', 'div', 'mod', 'pow', 'tern']
+		matchedfunc = False # initialize flag check for matching
 
-		mat
+		for function in FUNCTIONS
+			end_pos = pos + len(function) # ending index for function
+			if input_string[pos:end_pos] == fn: #if substring matches function name
+				tokens.append(('FUNCTION', function)) # add token to the list
+				pos = end_pos # skip over to the end of the function to continue further
+				matchedfunc = True # mark flag as true 
+				break # stop checking for other functions 
+
+		if matchedfunc:
+			continue # next iteration
+
+
+		# brackets and commas 
