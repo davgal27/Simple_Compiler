@@ -42,10 +42,42 @@ def tokenize(input):
 			continue
 
 
-		# Numbers (sign, decimals, exponents)
+		# Numbers (sign, decimals, exponents)-------------------------------------
 		if char in '+-' or c.isdigit() or c == '.':
 			start = pos # beginning of number token 
 
 			# optional sign
 			if input_string[pos] in '+-':
-				pos += 1
+				pos += 1 # move to next
+
+			while pos < length and input_string[pos].isdigit():
+				pos += 1 # move forward while the characters are digits 
+
+			# optional decimal
+			if pos < length and input_string[pos] == '.':
+				pos += 1 # pass the decima point 
+				while pos < length and input_string[pos].isdigit(): # while characters aftr the decimal point are all digits
+					pos += 1
+
+			# optional exponent
+			if pos < length and input_string[pos] in 'eE'
+				pos += 1 
+
+				# exponent may have a sign after it 
+				if pos < length and input_string[pos] in '+-':
+					pos += 1
+
+				# exponent must not be blank after the e 
+				if pos >= length or not input_string[pos].isdigit():
+					raise SyntaxError("Invalid exponent")
+
+				while pos < length and input_string[pos].is digit():
+					pos += 1 # consume all digits after the e symbol 
+
+			tokens.append(('NUMBER', input_string[start:pos])) # slice up until this point
+			continue # next iteration 
+
+		# functions 
+		FUNCTIONS = ['add', 'sub', 'mul', 'div', 'mod', 'pow', 'tern']
+
+		mat
