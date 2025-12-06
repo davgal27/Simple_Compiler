@@ -13,7 +13,7 @@
 
 # Defining a token 
 # Each token should have type and value 
-def tokenize(input):
+def tokenize(input_string):
 	pos = 0	# initialize position at start 
 	tokens = [] # list for tokens 
 	length = len(input_string)  
@@ -43,7 +43,7 @@ def tokenize(input):
 
 
 		# Numbers (sign, decimals, exponents)-------------------------------------
-		if char in '+-' or c.isdigit() or c == '.':
+		if char in '+-' or char.isdigit() or char == '.':
 			start = pos # beginning of number token 
 
 			# optional sign
@@ -60,7 +60,7 @@ def tokenize(input):
 					pos += 1
 
 			# optional exponent
-			if pos < length and input_string[pos] in 'eE'
+			if pos < length and input_string[pos] in 'eE':
 				pos += 1 
 
 				# exponent may have a sign after it 
@@ -71,7 +71,7 @@ def tokenize(input):
 				if pos >= length or not input_string[pos].isdigit():
 					raise SyntaxError("Invalid exponent")
 
-				while pos < length and input_string[pos].is digit():
+				while pos < length and input_string[pos].isdigit():
 					pos += 1 # consume all digits after the e symbol 
 
 			tokens.append(('NUMBER', input_string[start:pos])) # slice up until this point
@@ -82,9 +82,10 @@ def tokenize(input):
 		FUNCTIONS = ['add', 'sub', 'mul', 'div', 'mod', 'pow', 'tern']
 		matchedfunc = False # initialize flag check for matching
 
-		for function in FUNCTIONS
+		for function in FUNCTIONS:
 			end_pos = pos + len(function) # ending index for function
-			if input_string[pos:end_pos] == fn: #if substring matches function name
+			if (input_string[pos:end_pos] == function and
+			(end_pos == length or not input_string[end_pos].isalpha())): #if substring matches function name exactly
 				tokens.append(('FUNCTION', function)) # add token to the list
 				pos = end_pos # skip over to the end of the function to continue further
 				matchedfunc = True # mark flag as true 
@@ -95,3 +96,24 @@ def tokenize(input):
 
 
 		# brackets and commas 
+		if char == '(': # Left bracet
+			tokens.append(('LBRACK', '('))  # Add token to the list 
+			pos += 1                        # move ot next character
+			continue # next iteration 
+
+		if char == ')': # right bracket                
+			tokens.append(('RBRACK', ')')) 
+			pos += 1
+			continue # next iteration
+
+		if char == ',':# Comma
+			tokens.append(('COMMA', ','))  
+			pos += 1
+			continue # next iteration
+
+
+		# unknown character (Advice to do this was from LLM)
+		raise SyntaxError(f"Unknown character '{char}' at position {pos}")
+
+	tokens.append(('EOE', None)) # end of input
+	return tokens 
