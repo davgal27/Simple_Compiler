@@ -9,7 +9,7 @@ from scanner import tokenize
 
 # Define the CFG 
 
-# Then, use recursive descent parsing to parse tokens into AST 
+# Then, use recursive descent parsing to parse tokens into AST (divide work for arugments and expresion non terminals)
 	# if token is number, create number node and advance 
 	# if token is function, parse its arguments 
 
@@ -19,7 +19,7 @@ from scanner import tokenize
 	# if function node map function to operator
 
 
-# DEFINING OPERATORS AND PRESEDENCE
+# DEFINING OPERATORS AND PRESEDENCE----------------------------------------------
 OPERATORS = { # format: symbol, precedence (0-3), associative 
     'add': ('+', 1, 'left'),
     'sub': ('-', 1, 'left'),
@@ -31,14 +31,14 @@ OPERATORS = { # format: symbol, precedence (0-3), associative
 }
 
 
-# DEFINING CONTEXT FREE GRAMMAR 
+# DEFINING CONTEXT FREE GRAMMAR -------------------------------------------------
 # G = {N, T, P, S}
 
 # Non terminals
-N = {'expression', 'aruments'}
+N = {'expression', 'arguments'}
 
 # Terminals 
-T = {'NUMBER', 'FUNCTION', 'LBRACK', 'RBRACK', 'COMMA'}
+T = {'NUMBER', 'FUNCTION', 'LBRACK', 'RBRACK', 'COMMA', 'EOE'}
 
 # Rules 
 P = {
@@ -52,6 +52,35 @@ P = {
 S = 'expression'
 
 
+# Helper functions for making the AST nodes---------------------------- 
+# if number
+def make_number_node(value):
+	return{"type": "number", "value": value}
 
-# PARSE TOKENS INTO AST 
-def parse_cfg
+# if function
+def make_function_node(name, arguments):
+	return{"type": "function", "name": name, "arguments": args}
+
+
+# Helper functions for parser------------------------------------------ 
+
+# Get current token based on position
+def current(tokens, pos):
+	return tokens[pos[0]]
+
+# Move to next token
+def move_to_next(pos):
+	pos[0] += 1 
+
+# Match expected terminal, if it matches, consume and return its value 
+def match_terminal(tokens, pos, terminal):
+	token_type, token_value = current(tokens, pos)
+	if token_type == terminal:
+		advance(pos)
+		return token_value 
+	else:
+		raise SyntaxError(f"Expected {terminal}, got {current(tokens, pos)}")
+
+# Parsing -------------------------------------------------------------
+# Parsing expression 
+
