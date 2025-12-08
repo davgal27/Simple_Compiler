@@ -122,54 +122,69 @@ def parse(tokens):
 	return ast # return abstract syntax tree 
 
 # Convert AST into expression -----------------------------------------------
-def ast_to_expression(ast, parent_prec = 0, parent_assoc = 'left'):
-	
-	# base case: if node is a number, it is a correct expression
-	if ast["type"] == "number":
-		return ast["value"]  
 
-	# If node is a function:
-	name = ast["name"] # operator name like add or sub 
-	arguments = ast["arguments"] # argument AST nodes 
+def ast_to_expression(ast):
+    # ----- Numbers -----
+    if ast["type"] == "number":
+        return str(ast["value"]).replace("+-", "-")
 
+    # ----- Ternary -----
+    if ast["name"] == "tern":
+        cond = ast_to_expression(ast["arguments"][0])
+        yes  = ast_to_expression(ast["arguments"][1])
+        no   = ast_to_expression(ast["arguments"][2])
 
-	if name not in OPERATORS:
-		raise ValueError(f"Unknown operator {name}")
-	operator_symbol, current_prec, current_assoc = OPERATORS[name] # lookup operator symbol, presedence, and association
+        # Parenthesize if ternary contains any operator
+        def wrap_if_needed(expr, arg):
+            return f"({expr})" if arg["type"] == "function" else expr
 
-	# ternary operator : condition ? yes : no
-	if name == "tern":
-		if len(arguments) != 3:
-			raise SyntaxError("ternary function expects exactly 3 arguments!")
-		# convert each argument to a string 
-		condition = ast_to_expression(arguments[0], current_prec, current_assoc)
-		yes = ast_to_expression(arguments[1], current_prec, current_assoc)
-		no = ast_to_expression(arguments[2], current_prec, current_assoc)
+        yes = wrap_if_needed(yes, ast["arguments"][1])
+        no  = wrap_if_needed(no,  ast["arguments"][2])
 
-		result = f"{condition}?{yes}:{no}"
+        return f"{cond}?{yes}:{no}"
 
-	# other operators are binary / take two arguments 
-	else:
-		if len(arguments) != 2:
-			raise SyntaxError(f"{name} function expects exactly 2 arguments!")
-		left = ast_to_expression(arguments[0], current_prec, current_assoc)
-		right = ast_to_expression(arguments[1], current_prec, current_assoc)
+    # ----- Binary operators -----
+    name  = ast["name"]
+    args  = ast["arguments"]
+    left  = ast_to_expression(args[0])
+    right = ast_to_expression(args[1])
+    symbol, curr_prec, assoc = OPERATORS[name]
 
-		result = f"{left}{operator_symbol}{right}"
+    # Child precedence
+    left_prec  = OPERATORS[args[0]["name"]][1] if args[0]["type"] == "function" else 5
+    right_prec = OPERATORS[args[1]["name"]][1] if args[1]["type"] == "function" else 5
 
-	# Bracket handling: if operator has lower precedence than its parent,
-	# or associativity differs, it must be put in brackets 
-	
-	# example of this: 
-	# parent = *
-	# child = + 
-	# given 2 * 3 + 4; + has lower precedence, so 2 * (3 + 4)
-	# if equal precedence, brackets are placed depending on direction of associativity
-	if (current_prec < parent_prec) or \
-		(current_prec == parent_prec and current_assoc!= parent_assoc):
-		return f"({result})"
+    # Parentheses rules
+    def wrap_left():
+        if args[0]["type"] != "function":
+            return False
+        if symbol in ("+", "-") and args[0]["name"] in ("add", "sub"):
+            return True  # Wrap left if it's additive/subtractive
+        return left_prec < curr_prec or (symbol in ("-", "/") and left_prec == curr_prec) or args[0]["name"] == "tern"
 
-	return result
+    def wrap_right():
+        if args[1]["type"] != "function":
+            return False
+        if symbol in ("+", "-") and args[1]["name"] in ("add", "sub"):
+            return True  # Wrap right if it's additive/subtractive
+        if symbol in ("*", "/") and args[1]["name"] in ("add", "sub", "div"):
+        	return True
+        return right_prec < curr_prec or (symbol in ("-", "/") and right_prec == curr_prec) or args[1]["name"] == "tern"
+
+    # Apply parentheses
+    if wrap_left():
+        left = f"({left})"
+    if wrap_right():
+        right = f"({right})"
+
+    # Special rules for exponent associativity
+    if symbol == '^':
+        if args[0]["type"] == "function" and args[0]["name"] == "pow":
+            left = f"({left})"
+        if args[1]["type"] == "function" and args[1]["name"] == "pow":
+            right = f"({right})"
+
+    return f"{left}{symbol}{right}"
 
 # processing function and combining both previous methods 
 def process(tokens):

@@ -77,7 +77,7 @@ def tokenize(input_string):
 			tokens.append(('NUMBER', input_string[start:pos])) # slice up until this point
 			continue # next iteration 
 
-		# FUNCTIONS  # read characters and check if they match the predifned ones, if match, add to list 
+		# FUNCTIONS # read characters and check if they match the predifned ones, if match, add to list 
 		# define functions possible
 		FUNCTIONS = ['add', 'sub', 'mul', 'div', 'mod', 'pow', 'tern']
 		matchedfunc = False # initialize flag check for matching
