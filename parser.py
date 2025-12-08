@@ -124,67 +124,81 @@ def parse(tokens):
 # Convert AST into expression -----------------------------------------------
 
 def ast_to_expression(ast):
-    # ----- Numbers -----
+    # Number node 
+    # If this AST node is a number return as  string.
     if ast["type"] == "number":
-        return str(ast["value"]).replace("+-", "-")
+        return str(ast["value"]).replace("+-", "-") # this replaces cases of +- with - as in proper mathematical notation
 
-    # ----- Ternary -----
+    # Function: Ternanry operator
     if ast["name"] == "tern":
-        cond = ast_to_expression(ast["arguments"][0])
-        yes  = ast_to_expression(ast["arguments"][1])
-        no   = ast_to_expression(ast["arguments"][2])
+        # Map the 3 expressions of the ternary
+        condition   = ast_to_expression(ast["arguments"][0]) #condition
+        true_expr   = ast_to_expression(ast["arguments"][1]) # value if true
+        false_expr  = ast_to_expression(ast["arguments"][2]) #value if false
 
-        # Parenthesize if ternary contains any operator
-        def wrap_if_needed(expr, arg):
-            return f"({expr})" if arg["type"] == "function" else expr
+        # Wrap in parentheses if the sub-expression is a function
+        def wrap_if_needed(expression, sub_ast):
+            return f"({expression})" if sub_ast["type"] == "function" else expression
 
-        yes = wrap_if_needed(yes, ast["arguments"][1])
-        no  = wrap_if_needed(no,  ast["arguments"][2])
+        true_expr  = wrap_if_needed(true_expr,  ast["arguments"][1])
+        false_expr = wrap_if_needed(false_expr, ast["arguments"][2])
 
-        return f"{cond}?{yes}:{no}"
+        # Combine into ternary output
+        return f"{condition}?{true_expr}:{false_expr}" 
 
-    # ----- Binary operators -----
-    name  = ast["name"]
-    args  = ast["arguments"]
-    left  = ast_to_expression(args[0])
-    right = ast_to_expression(args[1])
-    symbol, curr_prec, assoc = OPERATORS[name]
+    # Function: Binary operator eg add, sub, mul, div, pow
+    function_name  = ast["name"]           # operator function name
+    expressions    = ast["arguments"]      # list of left/right expressions
+    left_expr      = ast_to_expression(expressions[0])  #  process left
+    right_expr     = ast_to_expression(expressions[1])  #  process right
+    symbol, curr_prec, assoc = OPERATORS[function_name] # operator symbol and precedence
 
-    # Child precedence
-    left_prec  = OPERATORS[args[0]["name"]][1] if args[0]["type"] == "function" else 5
-    right_prec = OPERATORS[args[1]["name"]][1] if args[1]["type"] == "function" else 5
+    # Determine precedence of children to decide if parentheses are needed
+    left_prec  = OPERATORS[expressions[0]["name"]][1] if expressions[0]["type"] == "function" else 5
+    right_prec = OPERATORS[expressions[1]["name"]][1] if expressions[1]["type"] == "function" else 5
 
-    # Parentheses rules
+    #Rules for wrapping left expression in parentheses
     def wrap_left():
-        if args[0]["type"] != "function":
+        # Only wrap if left child is a function
+        if expressions[0]["type"] != "function":
             return False
-        if symbol in ("+", "-") and args[0]["name"] in ("add", "sub"):
-            return True  # Wrap left if it's additive/subtractive
-        return left_prec < curr_prec or (symbol in ("-", "/") and left_prec == curr_prec) or args[0]["name"] == "tern"
+        # Wrap additive/subtractive children under + or - to preserve intended grouping
+        if symbol in ("+", "-") and expressions[0]["name"] in ("add", "sub"):
+            return True
+        # Wrap if child precedence is lower than current operator
+        return left_prec < curr_prec or (symbol in ("-", "/") and left_prec == curr_prec) or expressions[0]["name"] == "tern"
 
+    # Rules for wrapping right expression in parentheses 
     def wrap_right():
-        if args[1]["type"] != "function":
+        # Only wrap if right child is a function
+        if expressions[1]["type"] != "function":
             return False
-        if symbol in ("+", "-") and args[1]["name"] in ("add", "sub"):
-            return True  # Wrap right if it's additive/subtractive
-        if symbol in ("*", "/") and args[1]["name"] in ("add", "sub", "div"):
-        	return True
-        return right_prec < curr_prec or (symbol in ("-", "/") and right_prec == curr_prec) or args[1]["name"] == "tern"
+        # Wrap additive/subtractive children under + or - to preserve grouping ( same as for left)
+        if symbol in ("+", "-") and expressions[1]["name"] in ("add", "sub"):
+            return True
+        # Wrap additive/subtractive or division children under * or / for correct evaluation
+        if symbol in ("*", "/") and expressions[1]["name"] in ("add", "sub", "div"):
+            return True
+        # Wrap if child precedence is lower than current operator (same asfor left)
+        return right_prec < curr_prec or (symbol in ("-", "/") and right_prec == curr_prec) or expressions[1]["name"] == "tern"
 
-    # Apply parentheses
+    # Apply parentheses to left and right
     if wrap_left():
-        left = f"({left})"
+        left_expr = f"({left_expr})"
     if wrap_right():
-        right = f"({right})"
+        right_expr = f"({right_expr})"
 
-    # Special rules for exponent associativity
+    # Exponent (used chatgpt for getting the logic for this part, as I wasn't managing to properly output exponents)
+    # Right-associative ^ operator needs explicit parentheses for nested powers
     if symbol == '^':
-        if args[0]["type"] == "function" and args[0]["name"] == "pow":
-            left = f"({left})"
-        if args[1]["type"] == "function" and args[1]["name"] == "pow":
-            right = f"({right})"
+        if expressions[0]["type"] == "function" and expressions[0]["name"] == "pow":
+            left_expr = f"({left_expr})"
+        if expressions[1]["type"] == "function" and expressions[1]["name"] == "pow":
+            right_expr = f"({right_expr})"
 
-    return f"{left}{symbol}{right}"
+    # Return the final combined expression as a string
+    return f"{left_expr}{symbol}{right_expr}"
+
 
 # processing function and combining both previous methods 
 def process(tokens):

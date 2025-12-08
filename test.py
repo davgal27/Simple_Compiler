@@ -66,7 +66,7 @@ for section_name, test_list in sections.items():
         try:
             tokens = tokenize(expr)
             result = process(tokens)
-            correct = "CORRECT" if result == expected else "NO MATCH"
+            correct = "CORRECT" if result == expected else "NO MATCH" # automated testing; no need to stay manually checking
             print(f"Input   : {expr}")
             print(f"Output  : {result}    Expected: {expected} {correct}")
             print("-"*40)
