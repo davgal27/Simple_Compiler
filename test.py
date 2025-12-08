@@ -59,7 +59,7 @@ sections = {
     ]
 
 }
-
+# running automated tests 
 for section_name, test_list in sections.items():
     print("="*10 + f" {section_name} Tests " + "="*10)
     for i, (expr, expected) in enumerate(test_list, 1):
@@ -76,7 +76,22 @@ for section_name, test_list in sections.items():
             print("-"*40)
     print("\n")
 
-
 # For the tests, LLMs were used to generate the difficult ones which would stress test the compiler
 # I verified the correctness of the expected outcome to the best of my abilities, however it is still a possibility
-# that a case is wrongly marked as correct, even if according to the grammar rules the expected result should have been different. 
+# that a case is wrongly marked as correct, even if according to the grammar rules the expected result should have been different.
+
+# interactive testing
+print("\nInteractive testing mode. Type 'q' to quit.")
+
+while True:
+    expr = input("Enter expression: ")
+    if expr.lower() == "q":
+        break
+    expected = input("Enter expected result: ")
+
+    try:
+        result = process(tokenize(expr))  # process the expression
+        correct = "CORRECT" if result == expected else "NO MATCH"
+        print(f"Output: {result} {correct}\n")
+    except Exception as e:
+        print(f"Error processing expression: {e}")
