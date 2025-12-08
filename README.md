@@ -2,7 +2,7 @@
 
 # Instructions to run  
 
-use command: python test.py; this will provide a set of ready made test inputs of different types, and also allows for manual testing with automated checking. To exit the automated checking, simply press q.
+Use command: python test.py; this will provide a set of ready made test inputs of different types, and also allows for manual testing with automated checking. To exit the automated checking, simply press q.
 
 During manual testing, you will be prompted to type an expression of your choice; type it in the format eg add(3, 4). Then, you will be prompted to type what the expected resulting expression should be (eg: 3 + 4). If the compiler's output matches your expectation, then it will declare it as CORRECT; otherwise, it will say that there is NO MATCH
 
