@@ -104,12 +104,76 @@ def parse_expression(tokens, pos):
 # Parsing aguments 
 
 def parse_arguments (tokens, pos):
-	arguments = [] # list of argument nodes 
+	arguments = [] # list of argument nodes: collects expression inside brackets 
 
 	arguments.append(parse_expression(tokens, pos)) # parse the first expression 
-
+	# if there are more arguments, they are separated by commas
 	while current(tokens, pos)[0] == "COMMA":
 		match_terminal(tokens, pos, "COMMA")
 		arguments.append(parse_expression(tokens, pos)) # parse the expression after the comma 
 
-	return arguments
+	return arguments # if no comma found, argument list complete 
+
+# Parsing main function: parse tokens and build AST 
+def parse(tokens):
+	pos = [0]
+	ast = parse_expression(tokens, pos)
+	match_terminal(tokens, pos, "EOE") # ensure last token is End of expression 
+	return ast # return abstract syntax tree 
+
+# Convert AST into expression -----------------------------------------------
+def ast_to_expression(ast, parent_prec = 0, parent_assoc = 'left'):
+	
+	# base case: if node is a number, it is a correct expression
+	if ast["type"] == "number":
+		return ast["value"]  
+
+	# If node is a function:
+	name = ast["name"] # operator name like add or sub 
+	arguments = ast["arguments"] # argument AST nodes 
+
+
+	if name not in OPERATORS:
+		raise ValueError(f"Unknown operator {name}")
+	operator_symbol, current_prec, current_assoc = OPERATORS[name] # lookup operator symbol, presedence, and association
+
+	# ternary operator : condition ? yes : no
+	if name == "tern":
+		if len(arguments) != 3:
+			raise SyntaxError("ternary function expects exactly 3 arguments!")
+		# convert each argument to a string 
+		condition = ast_to_expression(arguments[0], current_prec, current_assoc)
+		yes = ast_to_expression(arguments[1], current_prec, current_assoc)
+		no = ast_to_expression(arguments[2], current_prec, current_assoc)
+
+		result = f"{condition}?{yes}:{no}"
+
+	# other operators are binary / take two arguments 
+	else:
+		if len(arguments) != 2:
+			raise SyntaxError(f"{name} function expects exactly 2 arguments!")
+		left = ast_to_expression(arguments[0], current_prec, current_assoc)
+		right = ast_to_expression(arguments[1], current_prec, current_assoc)
+
+		result = f"{left}{operator_symbol}{right}"
+
+	# Bracket handling: if operator has lower precedence than its parent,
+	# or associativity differs, it must be put in brackets 
+	
+	# example of this: 
+	# parent = *
+	# child = + 
+	# given 2 * 3 + 4; + has lower precedence, so 2 * (3 + 4)
+	# if equal precedence, brackets are placed depending on direction of associativity
+	if (current_prec < parent_prec) or \
+		(current_prec == parent_prec and current_assoc!= parent_assoc):
+		return f"({result})"
+
+	return result
+
+# processing function and combining both previous methods 
+def process(tokens):
+	ast = parse(tokens) # build AST 
+	return ast_to_expression(ast) # AST to expression
+
+
