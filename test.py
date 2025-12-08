@@ -43,6 +43,8 @@ sections = {
         ("mul(-3, -4)", "-3*-4"),
         ("add(0, pow(0,0))", "0+0^0"),
         ("sub(5, mul(2,3))", "5-2*3"),
+        ("pow(tern(1,2,3), /*comment*/tern(0,4,5))", "(1?2:3)^(0?4:5)"), # testing comments
+        ("sub(5          , mul( 2,  3)  )", "5-2*3") # testing whitespace
     ],
     # STRESS / HARD CASES
     "Stress": [
@@ -81,7 +83,7 @@ for section_name, test_list in sections.items():
 # that a case is wrongly marked as correct, even if according to the grammar rules the expected result should have been different.
 
 # interactive testing
-print("\nInteractive testing mode. Type 'q' to quit.")
+print("\nInteractive testing. Type 'q' to quit.")
 
 while True:
     expr = input("Enter expression: ")

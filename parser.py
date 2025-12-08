@@ -188,7 +188,7 @@ def ast_to_expression(ast):
     if wrap_right():
         right_expr = f"({right_expr})"
 
-    # Exponent (used chatgpt for getting the logic for this part, as I wasn't managing to properly output exponents)
+    # Exponent (used LLM for getting the logic for this part, as I wasn't managing to properly output exponents)
     # Right-associative ^ operator needs explicit parentheses for nested powers
     if symbol == '^':
         if expressions[0]["type"] == "function" and expressions[0]["name"] == "pow":
